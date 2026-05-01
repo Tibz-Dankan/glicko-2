@@ -1,4 +1,4 @@
-# glicko2
+# Go-glicko2
 
 A Go implementation of the **Lichess-flavoured Glicko-2** rating system —
 the exact same rating logic used by [lichess.org](https://lichess.org) to
