@@ -25,6 +25,7 @@ The constant `0.21436` rating periods/day is tuned so that an inactive
 player's RD grows from 60 → 110 over one full year.
 
 ### Source references
+
 - [lichess-org/lila](https://github.com/lichess-org/lila): `modules/rating/src/main/glicko2/RatingCalculator.scala`
 - [niklasf's explanation](https://github.com/lichess-org/lila/discussions/13738)
 - [Glicko-2 paper](http://www.glicko.net/glicko/glicko2.pdf) (Glickman, 2012)
@@ -129,34 +130,14 @@ func (r Rating) ConfidenceInterval() (low, high float64)
 
 ### Constants
 
-| Constant | Value | Meaning |
-|---|---|---|
-| `DefaultRating` | 1500 | Starting rating |
-| `DefaultDeviation` | 500 | Starting RD (new users) |
-| `DefaultVolatility` | 0.09 | Starting σ |
-| `RatingPeriodsPerDay` | 0.21436 | Lichess fractional period constant |
-| `MinRating` / `MaxRating` | 600 / 4000 | Sanity clamps |
-| `MinDeviation` / `MaxDeviation` | 45 / 500 | Sanity clamps |
-
----
-
-## Database schema (BiTE / PostgreSQL)
-
-You must persist all three rating components between games.
-The volatility column is the one most often forgotten.
-
-```sql
--- Users table extension
-ALTER TABLE user_puzzle_ratings
-    ADD COLUMN IF NOT EXISTS rating          INTEGER NOT NULL DEFAULT 1500,
-    ADD COLUMN IF NOT EXISTS rating_deviation INTEGER NOT NULL DEFAULT 500,
-    ADD COLUMN IF NOT EXISTS volatility      FLOAT   NOT NULL DEFAULT 0.09,
-    ADD COLUMN IF NOT EXISTS last_played_at  TIMESTAMPTZ;
-
--- Puzzles table extension
-ALTER TABLE puzzles
-    ADD COLUMN IF NOT EXISTS volatility FLOAT NOT NULL DEFAULT 0.09;
-```
+| Constant                        | Value      | Meaning                            |
+| ------------------------------- | ---------- | ---------------------------------- |
+| `DefaultRating`                 | 1500       | Starting rating                    |
+| `DefaultDeviation`              | 500        | Starting RD (new users)            |
+| `DefaultVolatility`             | 0.09       | Starting σ                         |
+| `RatingPeriodsPerDay`           | 0.21436    | Lichess fractional period constant |
+| `MinRating` / `MaxRating`       | 600 / 4000 | Sanity clamps                      |
+| `MinDeviation` / `MaxDeviation` | 45 / 500   | Sanity clamps                      |
 
 ---
 
@@ -221,13 +202,13 @@ go test -run TestComputeGame_Win_RatingDirection
 
 ## Lichess constants explained
 
-| Constant | Value | Why |
-|---|---|---|
-| τ (tau) | 0.75 | Constrains volatility change per game. Lower = more stable σ. |
-| RD min | 45 | Floors RD so even established ratings can still change. |
-| σ default | 0.09 | Slightly above paper's 0.06 — new players adjust faster. |
-| RD start | 500 | High uncertainty forces large early swings toward true strength. |
-| Periods/day | 0.21436 | RD grows from 60 → 110 over one year of inactivity. |
+| Constant    | Value   | Why                                                              |
+| ----------- | ------- | ---------------------------------------------------------------- |
+| τ (tau)     | 0.75    | Constrains volatility change per game. Lower = more stable σ.    |
+| RD min      | 45      | Floors RD so even established ratings can still change.          |
+| σ default   | 0.09    | Slightly above paper's 0.06 — new players adjust faster.         |
+| RD start    | 500     | High uncertainty forces large early swings toward true strength. |
+| Periods/day | 0.21436 | RD grows from 60 → 110 over one year of inactivity.              |
 
 ---
 
